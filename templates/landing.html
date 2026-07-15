@@ -2,6 +2,69 @@
 
 {% block title %}Spendly — Track Every Rupee{% endblock %}
 
+{% block head %}
+<style>
+    .video-modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(15, 15, 15, 0.7);
+        padding: 1.5rem;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .video-modal-overlay.is-open {
+        display: flex;
+    }
+
+    .video-modal {
+        position: relative;
+        width: 100%;
+        max-width: 860px;
+        background: var(--ink);
+        border-radius: var(--radius-md);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+    }
+
+    .video-modal-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+    }
+
+    .video-modal-frame iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+
+    .video-modal-close {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        z-index: 2;
+        width: 2.25rem;
+        height: 2.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--paper-card);
+        color: var(--ink);
+        border: none;
+        border-radius: 50%;
+        font-size: 1.5rem;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 
 <section class="hero">
@@ -16,7 +79,7 @@
     </p>
     <div class="hero-actions">
         <a href="{{ url_for('register') }}" class="btn-primary">Create free account</a>
-        <a href="#" class="btn-primary">See how it works</a>
+        <a href="#" class="btn-primary" id="see-how-btn">See how it works</a>
     </div>
 
     <div class="hero-dashboard">
@@ -93,4 +156,56 @@
     </div>
 </section>
 
+<div class="video-modal-overlay" id="video-modal" role="dialog" aria-modal="true" aria-label="How Spendly works">
+    <div class="video-modal">
+        <button type="button" class="video-modal-close" id="video-modal-close" aria-label="Close video">&times;</button>
+        <div class="video-modal-frame">
+            <!-- Placeholder video — replace with your own YouTube embed URL later. -->
+            <iframe id="video-modal-iframe"
+                    data-src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+                    title="How Spendly works"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        var openBtn = document.getElementById('see-how-btn');
+        var overlay = document.getElementById('video-modal');
+        var closeBtn = document.getElementById('video-modal-close');
+        var iframe = document.getElementById('video-modal-iframe');
+        var baseSrc = iframe.getAttribute('data-src');
+
+        function openModal(e) {
+            if (e) e.preventDefault();
+            // Set src on open (with autoplay) so the video plays inside the modal.
+            iframe.src = baseSrc + (baseSrc.indexOf('?') === -1 ? '?' : '&') + 'autoplay=1';
+            overlay.classList.add('is-open');
+        }
+
+        function closeModal() {
+            overlay.classList.remove('is-open');
+            // Clearing src tears down the player so audio/video can't keep running.
+            iframe.src = '';
+        }
+
+        openBtn.addEventListener('click', openModal);
+        closeBtn.addEventListener('click', closeModal);
+
+        // Click outside the modal (on the overlay backdrop) closes it.
+        overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) closeModal();
+        });
+
+        // Escape key also closes it.
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeModal();
+        });
+    })();
+</script>
 {% endblock %}
